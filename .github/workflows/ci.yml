@@ -1,0 +1,39 @@
+name: AI Contract Auditor CI
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Compile Java code
+        run: |
+          mkdir -p out
+          javac -d out src/*.java
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python dependencies
+        run: |
+          pip install flask flask-cors transformers torch nltk pylint
+
+      - name: Run PyLint
+        run: |
+          pylint src/ai_server.py || true
